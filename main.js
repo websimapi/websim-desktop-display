@@ -14,7 +14,7 @@ async function loadView(viewType) {
 
     if (viewType === 'desktop') {
         targetView = desktopView;
-        htmlPath = 'index.html';
+        htmlPath = 'desktop.html'; // Changed from index.html to avoid recursion
         scriptPath = 'desktop.js';
         mobileView.style.display = 'none';
         desktopView.style.display = 'block';
@@ -35,8 +35,22 @@ async function loadView(viewType) {
         const content = doc.querySelector('body').innerHTML; // Get only body content
         targetView.innerHTML = content;
         
-        // Dynamically import the script for the view
-        import(`./${scriptPath}`);
+        // Remove the old dynamic script if it exists
+        const oldScript = document.getElementById('dynamic-view-script');
+        if (oldScript) {
+            oldScript.remove();
+        }
+
+        // Create a new script tag to load the module
+        const script = document.createElement('script');
+        script.id = 'dynamic-view-script';
+        script.type = 'module';
+        script.src = `./${scriptPath}`;
+        script.onerror = () => {
+             console.error(`Error loading script: ${scriptPath}`);
+             targetView.innerHTML = `<p>Error loading script. Please refresh the page.</p>`;
+        };
+        document.body.appendChild(script);
 
     } catch (error) {
         console.error(`Error loading view: ${error}`);
@@ -47,10 +61,12 @@ async function loadView(viewType) {
 document.addEventListener('DOMContentLoaded', () => {
     if (isMobile()) {
         deviceStatus.textContent = "Mobile device detected. Loading controller...";
-        loadView('mobile');
+        // Delay loading to ensure view is ready
+        setTimeout(() => loadView('mobile'), 100);
     } else {
         deviceStatus.textContent = "Desktop device detected. Loading display...";
-        loadView('desktop');
+        // Delay loading to ensure view is ready
+        setTimeout(() => loadView('desktop'), 100);
     }
 
     showDesktopBtn.addEventListener('click', () => loadView('desktop'));
