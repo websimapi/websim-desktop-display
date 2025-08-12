@@ -19,25 +19,16 @@
 </head>
 <body>
     <div id="view-selector" class="container">
-        <h1>Welcome!</h1>
-        <p id="device-status">Detecting device type...</p>
+        <h1>Welcome to the Ultimate Board Game!</h1>
+        <p>Please select your role for this session.</p>
         <div id="manual-switch">
-            <p>Is this incorrect?</p>
-            <button id="show-desktop-btn">Switch to Desktop</button>
-            <button id="show-mobile-btn">Switch to Mobile</button>
+            <button id="show-desktop-btn">I am the Desktop Display</button>
+            <button id="show-mobile-btn">I am the Mobile Controller</button>
         </div>
     </div>
 
     <div id="desktop-view" class="view-container" style="display: none;">
-        <div id="desktop-container">
-            <h1>Desktop Display</h1>
-            <p id="status">Initializing...</p>
-            <div id="qr-container">
-                <div id="qrcode"></div>
-                <p>Scan this QR code with the mobile client.</p>
-            </div>
-            <canvas id="game-canvas"></canvas>
-        </div>
+        <!-- Content will be loaded from desktop.html -->
     </div>
     
     <div id="mobile-view" class="view-container" style="display: none;">

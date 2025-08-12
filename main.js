@@ -6,13 +6,10 @@ import '@tensorflow/tfjs-backend-webgl';
 
 // --- View Switching Logic ---
 const viewSelector = document.getElementById('view-selector');
-const deviceStatus = document.getElementById('device-status');
 const desktopView = document.getElementById('desktop-view');
 const mobileView = document.getElementById('mobile-view');
 const showDesktopBtn = document.getElementById('show-desktop-btn');
 const showMobileBtn = document.getElementById('show-mobile-btn');
-
-const isMobile = () => /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
 async function loadView(viewType) {
     viewSelector.style.display = 'none';
@@ -38,8 +35,15 @@ async function loadView(viewType) {
         const html = await response.text();
         const parser = new DOMParser();
         const doc = parser.parseFromString(html, 'text/html');
-        const content = doc.querySelector('body').innerHTML;
-        targetView.innerHTML = content;
+        // Inject the body's content, but find the specific container to avoid full body replacement issues.
+        const contentContainer = doc.querySelector('#desktop-container') || doc.querySelector('#mobile-container');
+        if (contentContainer) {
+            targetView.innerHTML = contentContainer.outerHTML;
+        } else {
+            // Fallback for simple body content
+            targetView.innerHTML = doc.body.innerHTML;
+        }
+        
 
         if (typeof initFunction === 'function') {
             initFunction();
@@ -54,14 +58,6 @@ async function loadView(viewType) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    if (isMobile()) {
-        deviceStatus.textContent = "Mobile device detected. Loading controller...";
-        setTimeout(() => loadView('mobile'), 100);
-    } else {
-        deviceStatus.textContent = "Desktop device detected. Loading display...";
-        setTimeout(() => loadView('desktop'), 100);
-    }
-
     showDesktopBtn.addEventListener('click', () => loadView('desktop'));
     showMobileBtn.addEventListener('click', () => loadView('mobile'));
 });
