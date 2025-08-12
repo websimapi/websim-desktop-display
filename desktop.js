@@ -1,7 +1,8 @@
 import { Peer } from 'peerjs';
+import 'qrcodejs';
 
 // Elements are now loaded dynamically, so we must query for them after the view is loaded.
-function initializeDesktop() {
+export default function initializeDesktop() {
     const statusEl = document.getElementById('status');
     const qrContainer = document.getElementById('qr-container');
     const qrcodeEl = document.getElementById('qrcode');
@@ -93,6 +94,3 @@ function initializeDesktop() {
     window.addEventListener('resize', resizeCanvas);
     draw();
 }
-
-// Since this script is dynamically imported, we run the initialization function directly.
-initializeDesktop();

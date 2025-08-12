@@ -14,14 +14,14 @@ async function loadView(viewType) {
 
     if (viewType === 'desktop') {
         targetView = desktopView;
-        htmlPath = 'desktop.html'; // Changed from index.html to avoid recursion
-        scriptPath = 'desktop.js';
+        htmlPath = 'desktop.html';
+        scriptPath = './desktop.js'; // Use relative path for import
         mobileView.style.display = 'none';
         desktopView.style.display = 'block';
     } else {
         targetView = mobileView;
         htmlPath = 'mobile.html';
-        scriptPath = 'mobile.js';
+        scriptPath = './mobile.js'; // Use relative path for import
         desktopView.style.display = 'none';
         mobileView.style.display = 'block';
     }
@@ -35,22 +35,13 @@ async function loadView(viewType) {
         const content = doc.querySelector('body').innerHTML; // Get only body content
         targetView.innerHTML = content;
         
-        // Remove the old dynamic script if it exists
-        const oldScript = document.getElementById('dynamic-view-script');
-        if (oldScript) {
-            oldScript.remove();
+        // Dynamically import the module. This ensures the HTML is in the DOM first.
+        const viewModule = await import(scriptPath);
+        if (viewModule && typeof viewModule.default === 'function') {
+            viewModule.default(); // Run the initialization function
+        } else {
+            throw new Error(`Module ${scriptPath} does not have a default export function.`);
         }
-
-        // Create a new script tag to load the module
-        const script = document.createElement('script');
-        script.id = 'dynamic-view-script';
-        script.type = 'module';
-        script.src = `./${scriptPath}`;
-        script.onerror = () => {
-             console.error(`Error loading script: ${scriptPath}`);
-             targetView.innerHTML = `<p>Error loading script. Please refresh the page.</p>`;
-        };
-        document.body.appendChild(script);
 
     } catch (error) {
         console.error(`Error loading view: ${error}`);

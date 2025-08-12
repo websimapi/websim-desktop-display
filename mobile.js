@@ -3,7 +3,7 @@ import * as poseDetection from '@tensorflow-models/pose-detection';
 import '@tensorflow/tfjs-core';
 import '@tensorflow/tfjs-backend-webgl';
 
-function initializeMobile() {
+export default function initializeMobile() {
     const statusEl = document.getElementById('status');
     const readerContainer = document.getElementById('reader-container');
     const videoContainer = document.getElementById('video-container');
@@ -146,5 +146,3 @@ function initializeMobile() {
         }
     }
 }
-
-initializeMobile();
